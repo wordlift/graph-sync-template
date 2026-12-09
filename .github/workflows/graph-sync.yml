@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       # Lets the graph-sync action exchange the job's GitHub OIDC token for a short-lived WordLift key.
-      # Every step can request that token, so third-party actions are pinned to commit SHAs.
+      # Every step can request that token, so the third-party actions below are pinned to commit SHAs.
       id-token: write
 
     strategy:
