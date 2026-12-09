@@ -154,7 +154,6 @@ def test_profile_based_workflow_contract() -> None:
     assert "workflow_dispatch" in workflow
     assert "profile:" in workflow
     assert "country:" not in workflow
-    assert "wordlift/graph-sync@v6" in workflow
     assert "worai_version:" not in workflow
     assert "graph_kpis_enabled: true" in workflow
     assert "python-version: '3.12'" in workflow
@@ -166,8 +165,12 @@ def test_profile_based_workflow_contract() -> None:
 
 def test_workflow_exchanges_oidc_token_for_account_key() -> None:
     workflow = Path(".github/workflows/graph-sync.yml").read_text(encoding="utf-8")
-    assert re.search(r"(?m)^permissions:\n  contents: read\n(?:  #.*\n)*  id-token: write$", workflow)
-    # v6.13.0 is the first release with wordlift_account_id; @v6 still points to an older release.
+    assert re.search(r"(?m)^    permissions:\n      contents: read\n(?:      #.*\n)*      id-token: write$", workflow)
+    # Every step of the job can request the OIDC token: third-party actions are pinned to commit SHAs.
+    for action in re.findall(r"uses: (\S+)", workflow):
+        if not action.startswith("wordlift/"):
+            assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", action), action
+    # v6.13.0 is the first release with wordlift_account_id.
     assert "wordlift/graph-sync@v6.13.0" in workflow
     assert "wordlift_account_id: ${{ vars.WORDLIFT_ACCOUNT_ID }}" in workflow
     # The secret stays as a fallback for repositories without the variable.

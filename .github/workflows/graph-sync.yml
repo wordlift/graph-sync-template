@@ -27,8 +27,6 @@ on:
 
 permissions:
   contents: read
-  # Lets the graph-sync action exchange the job's GitHub OIDC token for a short-lived WordLift key.
-  id-token: write
 
 concurrency:
   group: graph-sync
@@ -38,6 +36,11 @@ jobs:
   graph-sync:
     runs-on: arc-runner-set-graph-sync-org-worker
     timeout-minutes: 300
+    permissions:
+      contents: read
+      # Lets the graph-sync action exchange the job's GitHub OIDC token for a short-lived WordLift key.
+      # Every step can request that token, so third-party actions are pinned to commit SHAs.
+      id-token: write
 
     strategy:
       matrix:
@@ -46,9 +49,9 @@ jobs:
           || fromJson(format('["{0}"]', inputs.profile)) }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           python-version: '3.12'
           enable-cache: true
@@ -66,7 +69,7 @@ jobs:
           # Set by provisioning; when empty the action skips the exchange and uses the secret below.
           wordlift_account_id: ${{ vars.WORDLIFT_ACCOUNT_ID }}
         env:
-          # Optional fallback for repositories without the WORDLIFT_ACCOUNT_ID variable.
+          # Fallback when the variable is empty or the exchange fails.
           WORDLIFT_API_KEY: ${{ secrets.WORDLIFT_API_KEY }}
           SHEETS_SERVICE_ACCOUNT: ${{ secrets.SHEETS_SERVICE_ACCOUNT }}
           PIP_BREAK_SYSTEM_PACKAGES: '1'
