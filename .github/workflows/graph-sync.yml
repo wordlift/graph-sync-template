@@ -61,7 +61,7 @@ jobs:
 
       - run: uv sync --locked --no-dev
 
-      - uses: wordlift/graph-sync@v6.13.0
+      - uses: wordlift/graph-sync@v6
         with:
           profile: ${{ matrix.profile }}
           debug: ${{ inputs.debug }}

@@ -168,10 +168,10 @@ def test_workflow_exchanges_oidc_token_for_account_key() -> None:
     assert re.search(r"(?m)^    permissions:\n      contents: read\n(?:      #.*\n)*      id-token: write$", workflow)
     # Every step of the job can request the OIDC token: third-party actions are pinned to commit SHAs.
     for action in re.findall(r"uses: (\S+)", workflow):
-        if not re.fullmatch(r"wordlift/graph-sync@v\d+\.\d+\.\d+", action):
+        if not re.fullmatch(r"wordlift/graph-sync@v\d+(?:\.\d+){0,2}", action):
             assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", action), action
-    # v6.13.0 is the first release with wordlift_account_id.
-    assert re.search(r"(?m)uses: wordlift/graph-sync@v6\.13\.0$", workflow)
+    # v6 points to v6.13.0 or later, the first release with wordlift_account_id.
+    assert re.search(r"(?m)uses: wordlift/graph-sync@v6$", workflow)
     assert "wordlift_account_id: ${{ vars.WORDLIFT_ACCOUNT_ID }}" in workflow
     # The secret stays as the fallback when the variable is empty or the exchange fails.
     assert "WORDLIFT_API_KEY: ${{ secrets.WORDLIFT_API_KEY }}" in workflow
