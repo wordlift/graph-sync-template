@@ -164,6 +164,16 @@ def test_profile_based_workflow_contract() -> None:
     assert "cache-python:" not in workflow
 
 
+def test_workflow_exchanges_oidc_token_for_account_key() -> None:
+    workflow = Path(".github/workflows/graph-sync.yml").read_text(encoding="utf-8")
+    assert re.search(r"(?m)^permissions:\n  contents: read\n(?:  #.*\n)*  id-token: write$", workflow)
+    # v6.13.0 is the first release with wordlift_account_id; @v6 still points to an older release.
+    assert "wordlift/graph-sync@v6.13.0" in workflow
+    assert "wordlift_account_id: ${{ vars.WORDLIFT_ACCOUNT_ID }}" in workflow
+    # The secret stays as a fallback for repositories without the variable.
+    assert "WORDLIFT_API_KEY: ${{ secrets.WORDLIFT_API_KEY }}" in workflow
+
+
 def test_template_smoke_workflow_uses_uv() -> None:
     workflow = Path(".github/workflows/template-smoke.yml").read_text(encoding="utf-8")
     assert "astral-sh/setup-uv@v6" in workflow

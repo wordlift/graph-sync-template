@@ -133,4 +133,4 @@ uv run scripts/smoke_render_template.sh
 
 The template-maintenance workflow lives in `.github/workflows/template-smoke.yml`. It installs dependencies, runs tests, and renders a sample project.
 
-Generated projects receive `.github/workflows/graph-sync.yml`, which exposes profile-based manual dispatch and reusable workflow inputs.
+Generated projects receive `.github/workflows/graph-sync.yml`, which exposes profile-based manual dispatch and reusable workflow inputs. It authenticates without a stored key: it exchanges the job's OIDC token for a short-lived WordLift key for the account in the `WORDLIFT_ACCOUNT_ID` repository variable, which WordLift provisioning sets together with the account's workload-identity binding. Without that variable it falls back to the optional `WORDLIFT_API_KEY` repository secret. The workflow pins `wordlift/graph-sync@v6.13.0`, the first release with `wordlift_account_id`.

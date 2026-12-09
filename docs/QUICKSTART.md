@@ -50,6 +50,8 @@ YOUTUBE_API_KEY=your_youtube_api_key_optional
 
 The GitHub workflow is the repeatable manual path because it pins the graph-sync action, which selects its compatible `worai` version. After each successful sync, it calculates and uploads a graph KPI snapshot by default; KPI failures remain warning-only unless the workflow is configured otherwise.
 
+In GitHub Actions the workflow authenticates without a stored key: it exchanges the job's OIDC token for a short-lived WordLift key for the account in the `WORDLIFT_ACCOUNT_ID` repository variable, which WordLift provisioning sets together with the account's workload-identity binding. Without that variable it falls back to the optional `WORDLIFT_API_KEY` repository secret.
+
 For a local run, use the command shape documented by the installed `worai` version. Current generated projects are compatible with:
 
 ```bash

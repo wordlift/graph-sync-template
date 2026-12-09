@@ -27,6 +27,8 @@ on:
 
 permissions:
   contents: read
+  # Lets the graph-sync action exchange the job's GitHub OIDC token for a short-lived WordLift key.
+  id-token: write
 
 concurrency:
   group: graph-sync
@@ -56,12 +58,15 @@ jobs:
 
       - run: uv sync --locked --no-dev
 
-      - uses: wordlift/graph-sync@v6
+      - uses: wordlift/graph-sync@v6.13.0
         with:
           profile: ${{ matrix.profile }}
           debug: ${{ inputs.debug }}
           graph_kpis_enabled: true
+          # Set by provisioning; when empty the action skips the exchange and uses the secret below.
+          wordlift_account_id: ${{ vars.WORDLIFT_ACCOUNT_ID }}
         env:
+          # Optional fallback for repositories without the WORDLIFT_ACCOUNT_ID variable.
           WORDLIFT_API_KEY: ${{ secrets.WORDLIFT_API_KEY }}
           SHEETS_SERVICE_ACCOUNT: ${{ secrets.SHEETS_SERVICE_ACCOUNT }}
           PIP_BREAK_SYSTEM_PACKAGES: '1'

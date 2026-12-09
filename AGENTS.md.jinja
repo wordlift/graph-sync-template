@@ -20,6 +20,7 @@ constraints.
 The generated GitHub workflow lets the graph-sync action select its compatible
 `worai` binary and calculates graph KPI snapshots after successful syncs by default.
 KPI failures are warning-only unless the workflow explicitly enables fail-on-error behavior.
+The workflow authenticates without a stored key: it exchanges the job's OIDC token for a short-lived WordLift key for the account in the `WORDLIFT_ACCOUNT_ID` repository variable, which WordLift provisioning sets together with the account's workload-identity binding. Without that variable it falls back to the optional `WORDLIFT_API_KEY` repository secret.
 
 ## Repository Macros
 
